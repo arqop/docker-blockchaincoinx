@@ -1,0 +1,42 @@
+services:
+  blockchaincoinx:
+    image: ghcr.io/arqop/blockchaincoinx:v1.1.1.1x
+    platform: linux/amd64
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 2m
+    ports:
+      - "33090:33090/tcp"
+    volumes:
+      - type: bind
+        source: ./blockchaincoinx-data
+        target: /home/xccx/.blockchaincoinx
+        bind:
+          create_host_path: false
+    command:
+      - "-printtoconsole"
+      - "-server=1"
+      - "-port=33090"
+      - "-rpcport=33091"
+      - "-staking=0"
+      - "-addnode=139.180.174.204:33090"
+      - "-addnode=169.58.105.252:33090"
+      - "-addnode=72.220.222.186:33090"
+    healthcheck:
+      test: ["CMD", "blockchaincoinxd", "getblockcount"]
+      interval: 30s
+      timeout: 10s
+      retries: 8
+      start_period: 2m
+    networks:
+      blockchaincoinx_rpc_backend:
+        ipv4_address: 10.240.47.2
+    logging:
+      driver: local
+
+networks:
+  blockchaincoinx_rpc_backend:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: "10.240.47.0/24"
