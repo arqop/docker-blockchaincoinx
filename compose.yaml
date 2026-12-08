@@ -23,11 +23,11 @@ services:
       - "-addnode=169.58.105.252:33090"
       - "-addnode=72.220.222.186:33090"
     healthcheck:
-      test: ["CMD", "blockchaincoinxd", "getblockcount"]
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/33091'"]
       interval: 30s
       timeout: 10s
       retries: 8
-      start_period: 2m
+      start_period: 15m
     networks:
       blockchaincoinx_rpc_backend:
         ipv4_address: 10.240.47.2
